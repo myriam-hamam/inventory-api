@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore Inventory.sln
+
+      - name: Build
+        run: dotnet build Inventory.sln --configuration Release --no-restore
+
+      # Integration tests start PostgreSQL through Testcontainers; Docker is preinstalled on the runner.
+      - name: Test
+        run: dotnet test Inventory.sln --configuration Release --no-build --verbosity normal
