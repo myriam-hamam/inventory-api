@@ -33,7 +33,13 @@ public class ValidationFilter(IServiceProvider services, ProblemDetailsFactory p
             var problem = problemDetailsFactory.CreateValidationProblemDetails(
                 context.HttpContext, context.ModelState, StatusCodes.Status400BadRequest);
 
-            context.Result = new ObjectResult(problem) { StatusCode = StatusCodes.Status400BadRequest };
+            // JsonResult (not ObjectResult) so a controller-level [Produces("application/json")]
+            // cannot overwrite the RFC 7807 media type.
+            context.Result = new JsonResult(problem)
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+                ContentType = "application/problem+json"
+            };
             return;
         }
 
